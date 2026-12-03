@@ -1,5 +1,4 @@
 use core::panic;
-use std::collections::HashMap;
 
 fn part_one(input: &str) -> Option<String> {
     let mut steps = 0;
@@ -14,7 +13,7 @@ fn part_one(input: &str) -> Option<String> {
             'v' => 5,
             _ => panic!()
         };
-        if (step <= cursor) {
+        if step <= cursor {
             steps += (step + 6) - cursor;
         } else {
             steps += step - cursor;
@@ -25,7 +24,6 @@ fn part_one(input: &str) -> Option<String> {
 }
 
 fn part_two(input: &str) -> Option<String> {
-    let mut steps = 1;
     let mut pool = Vec::from([0,0,0,0,0,0]);
     for c in input.chars() {
         let pos = match c {
@@ -41,7 +39,7 @@ fn part_two(input: &str) -> Option<String> {
     }
 
     let mut diff = 1;
-    steps = pool[0] * 6;
+    let mut steps = pool[0] * 6;
     for i in (1..6).rev() {
         if pool[i] > 0 {
             steps += 6 * pool[i] - diff;
