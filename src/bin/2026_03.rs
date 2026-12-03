@@ -1,3 +1,5 @@
+use aoc::helpers::coordinate::Coordinate;
+
 struct Grid {
     width: usize,
     height: usize,
@@ -18,34 +20,27 @@ fn count_squares(grid: &Grid, x: usize, y: usize) -> usize {
 
 fn count_squares_with_rotation(grid: &Grid, x: usize, y: usize) -> usize {
     let mut count = 0;
-    let mut size = 1;
-    while size < grid.width && size < grid.height {
-        if (y + size < grid.height && x + size < grid.width) && (grid.data[y][x] == '#' && grid.data[y + size][x] == '#' && grid.data[y][x + size] == '#' && grid.data[y + size][x + size] == '#') {
-            count += 1;
-        }
-        let basex = x as i32;
-        let basey = y as i32;
-        for i in 0..((grid.width).max(grid.height) as i32) {
-            let x_inc = (size as i32) - i;
-            let y_inc = 1 + i;
-            let v1 = (basey + y_inc, basex + x_inc);
-            let v2 = (v1.0 + x_inc, v1.1 - y_inc);
-            let v3 = (v2.0 - y_inc, v2.1 - x_inc);
 
-            if v1.1 == basex {
-                break;
-            }
-
-            if v1.0 >= (grid.height as i32) || v1.1 >= (grid.width as i32) || v2.0 >= (grid.height as i32) || v2.1 >= (grid.width as i32) || v3.0 >= (grid.height as i32) || v3.1 >= (grid.width as i32) || v1.0 < 0 || v1.1 < 0 || v2.0 < 0 || v2.1 < 0 || v3.0 < 0 || v3.1 < 0 {
-                continue;
-            }
-
-            if grid.data[y][x] == '#' && grid.data[v1.0 as usize][v1.1 as usize] == '#' && grid.data[v2.0 as usize][v2.1 as usize] == '#' && grid.data[v3.0 as usize][v3.1 as usize] == '#' {
-                count += 1;
+    let first = Coordinate::new(x as isize, y as isize);
+    for cur_y in y..grid.height {
+        for cur_x in (x + 1)..grid.width {
+            if grid.data[cur_y][cur_x] == '#' {
+                let p1 = Coordinate::new(cur_x as isize, cur_y as isize);
+                let diff = p1 - first;
+                let p2 = p1 + Coordinate::new(-diff.y, diff.x);
+                let p3 = p2 + Coordinate::new(-diff.x, -diff.y);
+                
+                //bounds check
+                if p2.x < 0 || p2.y < 0 || p3.x < 0 || p3.y < 0 || p2.x >= grid.width as isize || p2.y >= grid.height as isize || p3.x >= grid.width as isize || p3.y >= grid.height as isize {
+                    continue;
+                }
+                if grid.data[p2.y as usize][p2.x as usize] == '#' && grid.data[p3.y as usize][p3.x as usize] == '#' {
+                    count += 1;
+                }
             }
         }
-        size += 1;
     }
+
     count
 }
 
@@ -58,8 +53,8 @@ fn part_one(input: &str) -> Option<String> {
     };
 
     let mut count = 0;
-    for y in 0..grid.height {
-        for x in 0..grid.width {
+    for y in 0..(grid.height - 1) {
+        for x in 0..(grid.width - 1) {
             count += count_squares(&grid, x, y);
         }
     }
@@ -78,7 +73,9 @@ fn part_two(input: &str) -> Option<String> {
     let mut count = 0;
     for y in 0..grid.height {
         for x in 0..grid.width {
-            count += count_squares_with_rotation(&grid, x, y);
+            if grid.data[y][x] == '#' {
+                count += count_squares_with_rotation(&grid, x, y);
+            }
         }
     }
 
