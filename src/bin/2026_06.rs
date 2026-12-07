@@ -1,6 +1,6 @@
 use std::{collections::{HashMap, HashSet}, println};
 
-use aoc::helpers::coordinate::Coordinate;
+use aoc::helpers::{coordinate::Coordinate};
 
 fn build_map(input: &str) -> HashMap<i32, HashSet<i32>> {
     let mut nodes: HashMap<i32, HashSet<i32>> = HashMap::new();
@@ -9,9 +9,6 @@ fn build_map(input: &str) -> HashMap<i32, HashSet<i32>> {
         let left: i32 = parts.next().unwrap().parse().unwrap();
         let right: HashSet<i32> = parts.next().unwrap()
         .split(',').map(|f| f.parse().unwrap()).collect();
-        if left == 1042 {
-            println!("{} {:?}", left, right);
-        }
         for e in right.iter() {
             if !nodes.contains_key(e) {
                 nodes.insert(*e, HashSet::new());
@@ -24,17 +21,6 @@ fn build_map(input: &str) -> HashMap<i32, HashSet<i32>> {
         nodes.get_mut(&left).unwrap().extend(right);
     }
     nodes
-}
-
-fn print_grid(grid: &HashMap<Coordinate<i32>, i32>) {
-    let max = grid.keys().max().unwrap();
-    for y in 0..(max.y + 1) {
-        for x in 0..(max.x + 1) {
-            let val = grid.get(&Coordinate::new(x, y));
-            print!("{:>4} ", val.unwrap_or(&0));
-        }
-        println!("");
-    }
 }
 
 fn parse_input(input: &str) -> (HashMap<Coordinate<i32>, i32>, HashMap<i32, Coordinate<i32>>) {
@@ -70,7 +56,6 @@ fn parse_input(input: &str) -> (HashMap<Coordinate<i32>, i32>, HashMap<i32, Coor
     let max = *rev_grid.values().max().unwrap();
     for y in 1..(max.y) {
         for x in 1..(max.x) {
-            // println!("{}, {}", x, y);
             let found = [
                 Coordinate::new(x - 1 + 1,y - 1 + 0),
                 Coordinate::new(x - 1 + 0,y - 1 + 1)
@@ -88,24 +73,51 @@ fn parse_input(input: &str) -> (HashMap<Coordinate<i32>, i32>, HashMap<i32, Coor
             grid.insert(cd, found);
             rev_grid.insert(found, cd);
             inner.remove(&found);
-            // print_grid(&grid);
         }
     }
     (grid, rev_grid)
 }
 
 fn part_one(input: &str) -> Option<String> {
-    let (grid, rev) = parse_input(input);
+    let (grid, _rev) = parse_input(input);
     let max = grid.keys().max().unwrap();
 
     Some(grid.get(&Coordinate::new(max.x / 2, max.y / 2)).unwrap().to_string())
 }
 
 fn part_two(input: &str) -> Option<String> {
-    let (grid, rev) = parse_input(input);
-    let max = grid.keys().max().unwrap();
+    let (_grid, rev) = parse_input(input);
 
-    Some(grid.get(&Coordinate::new(max.x / 2, max.y / 2)).unwrap().to_string())
+    let p1 = Coordinate::new(47, 30);
+    let p2 = Coordinate::new(29, 59);
+    let p3 = Coordinate::new(56, 35);
+
+    let (rot, off) = find_transform(&rev, &[(1, p1), (2, p2), (3, p3)]).unwrap();
+    let to_target = |c: Coordinate<i32>| rotate(rot, c) + off;
+
+    let p2026 = rev.get(&2026).unwrap();
+    let coords = to_target(*p2026);
+
+    Some(format!("{},{}", coords.x, coords.y))
+}
+
+type Rot = [[i32; 2]; 2];
+
+const ROTS: [Rot; 8] = [
+    [[1, 0], [0, 1]], [[0, -1], [1, 0]], [[-1, 0], [0, -1]], [[0, 1], [-1, 0]],
+    [[-1, 0], [0, 1]], [[1, 0], [0, -1]], [[0, 1], [1, 0]], [[0, -1], [-1, 0]],
+];
+
+fn rotate(m: Rot, c: Coordinate<i32>) -> Coordinate<i32> {
+    Coordinate::new(m[0][0] * c.x + m[0][1] * c.y, m[1][0] * c.x + m[1][1] * c.y)
+}
+
+fn find_transform(rev: &HashMap<i32, Coordinate<i32>>, targets: &[(i32, Coordinate<i32>)]) -> Option<(Rot, Coordinate<i32>)> {
+    let (id0, t0) = targets[0];
+    ROTS.iter().find_map(|&m| {
+        let off = t0 - rotate(m, rev[&id0]);
+        targets.iter().all(|(id, t)| rotate(m, rev[id]) + off == *t).then_some((m, off))
+    })
 }
 
 fn main() {
