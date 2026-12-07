@@ -148,12 +148,12 @@ mod tests {
     #[test]
     fn test_part_one() {
         let input = aoc::utils::load_input("examples", 2026, 05);
-        assert_eq!(part_one(&input), None);
+        assert_eq!(part_one(&input), Some("4268".to_string()));
     }
 
     #[test]
     fn test_part_two() {
         let input = aoc::utils::load_input("examples", 2026, 05);
-        assert_eq!(part_two(&input), None);
+        assert_eq!(part_two(&input), Some("35332647".to_string()));
     }
 }
